@@ -64,7 +64,7 @@
       name: v => v.trim().length >= 2 || 'Please enter your name (at least 2 characters).',
       email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || 'Please enter a valid email address.',
       subject: v => v.trim().length >= 3 || 'Please enter a subject (at least 3 characters).',
-      message: v => v.trim().length >= 10 || 'Please write a message (at least 10 characters).'
+      message: v => v.trim().length >= 1 || 'Please write a message.'
     };
     const out = document.getElementById('form-status');
     form.addEventListener('submit', e => {
@@ -84,14 +84,20 @@
         firstBad.focus();
         return;
       }
-      const mailtoLink = document.createElement('a');
       const body = `Name: ${form.elements.name.value.trim()}\nEmail: ${form.elements.email.value.trim()}\n\n${form.elements.message.value.trim()}`;
-      mailtoLink.href = `mailto:ss4128@srmist.edu.in?subject=${encodeURIComponent(form.elements.subject.value.trim())}&body=${encodeURIComponent(body)}`;
+      const mailtoUrl = `mailto:ss4128@srmist.edu.in?subject=${encodeURIComponent(form.elements.subject.value.trim())}&body=${encodeURIComponent(body)}`;
+      const mailtoLink = document.createElement('a');
+      mailtoLink.href = mailtoUrl;
       document.body.appendChild(mailtoLink);
       mailtoLink.click();
       mailtoLink.remove();
       out.className = 'form-status success';
-      out.textContent = 'Opening your email app with your message addressed to ss4128@srmist.edu.in — press Send there to deliver it.';
+      out.textContent = 'Opening your email app with your message addressed to ss4128@srmist.edu.in — press Send there to deliver it. If nothing opened, ';
+      const retryLink = document.createElement('a');
+      retryLink.href = mailtoUrl;
+      retryLink.textContent = 'tap here to send your email';
+      out.appendChild(retryLink);
+      out.appendChild(document.createTextNode('.'));
     });
   }
 })();
