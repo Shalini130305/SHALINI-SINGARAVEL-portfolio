@@ -101,6 +101,16 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:rgba(79,140,255,.
   .nav nav.open{display:flex}.nav nav a{padding:12px 4%}
   .hero,.two,.split,.charts{grid-template-columns:1fr}.hero{padding-top:56px}.section{padding:56px 0}
 }
+/* Email section (Contact card) only — desktop layout unchanged */
+#contact .email-link{overflow-wrap:anywhere}
+#contact .email-actions{margin:16px 0 0}
+@media (max-width:430px){
+  #contact .two>*{min-width:0}
+  #contact .card{padding:20px 16px}
+  #contact .contact-email{min-width:0;overflow-wrap:anywhere}
+  #contact .email-link{font-size:.95rem;overflow-wrap:anywhere;word-break:break-word}
+  #contact .email-btn{display:flex;width:100%;justify-content:center;text-align:center}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
