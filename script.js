@@ -56,8 +56,9 @@
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
-  // Contact form (static site, no backend): validate, then open the
-  // visitor's email app with a pre-filled message to the site owner.
+  // Contact form: validate, then send silently via FormSubmit
+  // (formsubmit.co/ajax/<owner email>); if that fails or the owner has
+  // not yet activated the endpoint, fall back to the visitor's email app.
   const form = document.getElementById('contact-form');
   if (form) {
     const checks = {
@@ -67,7 +68,7 @@
       message: v => v.trim().length >= 1 || 'Please write a message.'
     };
     const out = document.getElementById('form-status');
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       let firstBad = null;
       for (const [id, check] of Object.entries(checks)) {
@@ -84,20 +85,46 @@
         firstBad.focus();
         return;
       }
-      const body = `Name: ${form.elements.name.value.trim()}\nEmail: ${form.elements.email.value.trim()}\n\n${form.elements.message.value.trim()}`;
-      const mailtoUrl = `mailto:ss4128@srmist.edu.in?subject=${encodeURIComponent(form.elements.subject.value.trim())}&body=${encodeURIComponent(body)}`;
-      const mailtoLink = document.createElement('a');
-      mailtoLink.href = mailtoUrl;
-      document.body.appendChild(mailtoLink);
-      mailtoLink.click();
-      mailtoLink.remove();
-      out.className = 'form-status success';
-      out.textContent = 'Opening your email app with your message addressed to ss4128@srmist.edu.in — press Send there to deliver it. If nothing opened, ';
-      const retryLink = document.createElement('a');
-      retryLink.href = mailtoUrl;
-      retryLink.textContent = 'tap here to send your email';
-      out.appendChild(retryLink);
-      out.appendChild(document.createTextNode('.'));
+      const name = form.elements.name.value.trim();
+      const senderEmail = form.elements.email.value.trim();
+      const subject = form.elements.subject.value.trim();
+      const message = form.elements.message.value.trim();
+      const body = `Name: ${name}\nEmail: ${senderEmail}\n\n${message}`;
+      const mailtoUrl = `mailto:ss4128@srmist.edu.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const openMailApp = () => {
+        const mailtoLink = document.createElement('a');
+        mailtoLink.href = mailtoUrl;
+        document.body.appendChild(mailtoLink);
+        mailtoLink.click();
+        mailtoLink.remove();
+        out.className = 'form-status success';
+        out.textContent = 'Direct sending is unavailable right now, so your email app was opened with your message addressed to ss4128@srmist.edu.in — press Send there to deliver it. If nothing opened, ';
+        const retryLink = document.createElement('a');
+        retryLink.href = mailtoUrl;
+        retryLink.textContent = 'tap here to send your email';
+        out.appendChild(retryLink);
+        out.appendChild(document.createTextNode('.'));
+      };
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      out.className = 'form-status';
+      out.textContent = 'Sending…';
+      try {
+        const response = await fetch('https://formsubmit.co/ajax/ss4128@srmist.edu.in', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ name, email: senderEmail, subject, message, _subject: subject, _captcha: 'false' })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.success === false || data.success === 'false') throw new Error('send failed');
+        out.className = 'form-status success';
+        out.textContent = 'Message sent to ss4128@srmist.edu.in. Thank you!';
+        form.reset();
+      } catch {
+        openMailApp();
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
   }
 })();
