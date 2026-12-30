@@ -56,7 +56,8 @@
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
-  // Contact form: local validation only, no message is sent
+  // Contact form (static site, no backend): validate, then open the
+  // visitor's email app with a pre-filled message to the site owner.
   const form = document.getElementById('contact-form');
   if (form) {
     const checks = {
@@ -83,8 +84,14 @@
         firstBad.focus();
         return;
       }
+      const mailtoLink = document.createElement('a');
+      const body = `Name: ${form.elements.name.value.trim()}\nEmail: ${form.elements.email.value.trim()}\n\n${form.elements.message.value.trim()}`;
+      mailtoLink.href = `mailto:ss4128@srmist.edu.in?subject=${encodeURIComponent(form.elements.subject.value.trim())}&body=${encodeURIComponent(body)}`;
+      document.body.appendChild(mailtoLink);
+      mailtoLink.click();
+      mailtoLink.remove();
       out.className = 'form-status success';
-      out.textContent = 'Your message passes validation. This demo has no email backend, so it was NOT sent. Connect a form service (for example Formspree) to receive messages.';
+      out.textContent = 'Opening your email app with your message addressed to ss4128@srmist.edu.in — press Send there to deliver it.';
     });
   }
 })();
