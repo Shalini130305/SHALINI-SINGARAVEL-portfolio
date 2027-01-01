@@ -56,9 +56,8 @@
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
-  // Contact form: validate, then send silently via FormSubmit
-  // (formsubmit.co/ajax/<owner email>); if that fails or the owner has
-  // not yet activated the endpoint, fall back to the visitor's email app.
+  // Contact form: validate, then POST to the contact API set in data-api.
+  // If the API is missing or fails, fall back to the visitor's email app.
   const form = document.getElementById('contact-form');
   if (form) {
     const checks = {
@@ -110,13 +109,15 @@
       out.className = 'form-status';
       out.textContent = 'Sending…';
       try {
-        const response = await fetch('https://formsubmit.co/ajax/ss4128@srmist.edu.in', {
+        const apiUrl = form.dataset.api;
+        if (!apiUrl) throw new Error('contact API not configured');
+        const response = await fetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ name, email: senderEmail, subject, message, _subject: subject, _captcha: 'false' })
+          body: JSON.stringify({ name, email: senderEmail, subject, message, website: form.elements.website.value })
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok || data.success === false || data.success === 'false') throw new Error('send failed');
+        if (!response.ok || data.success !== true) throw new Error('send failed');
         out.className = 'form-status success';
         out.textContent = 'Message sent to ss4128@srmist.edu.in. Thank you!';
         form.reset();

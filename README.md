@@ -41,7 +41,7 @@ js/ai-finance.js        Demo transactions and reconciliation rules
 
 - **Edge-ML live inference.** The original project is Python (OpenCV, MediaPipe, TensorFlow Lite). It needs its own environment, a camera and model files. This site only simulates the behaviour.
 - **AI Finance Controller backend.** The FastAPI API, React frontend, database and AI model are not running here. The dashboard is a standalone demo with fictional data.
-- **Contact form delivery.** The form only validates input. To receive messages, connect a form service (for example Formspree) by setting the form's `action`.
+- **Contact form delivery.** The form posts to the FastAPI service in `backend/`. Deploy it and set `data-api` on the form in `index.html` (see `backend/README.md`). Until then the form opens the visitor's email app.
 
 ## To confirm before publishing
 
